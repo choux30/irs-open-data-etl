@@ -4,7 +4,7 @@ Public disclosure data only, downloaded from irs.gov. No private taxpayer or ind
 
 Python and DuckDB turn the monthly IRS Exempt Organizations Business Master File into auditable Parquet snapshots and a static report with ten SQL analyses. The local build runs without an AWS account.
 
-**[Live demo](https://eo-bmf-december-2026.dyedtarragon512.chatgpt.site/)** · [All-region HTML](evidence/2026-12/all/index.html) · [Texas report](evidence/2026-12/texas/index.html) · [Source receipts](docs/data-sources.md) · [AWS runbook](docs/runbook-aws.md)
+**[Live demo](https://choux30.github.io/irs-open-data-etl/)** · [All-region HTML](evidence/2026-12/all/index.html) · [Texas report](evidence/2026-12/texas/index.html) · [Source receipts](docs/data-sources.md) · [AWS runbook](docs/runbook-aws.md)
 
 Open either saved HTML file in a browser after downloading the repository. No server is required. The optional AWS infrastructure has been validated locally and remains undeployed.
 
