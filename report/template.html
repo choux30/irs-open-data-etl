@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tax-exempt organizations | $scope · $period</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{background:#f6f6ef;color:#152f2a;font:16px/1.55 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1120px,91%);margin:auto}header,nav,.pair,.compare div,.numbers,.brand,summary{display:flex;align-items:center}
+header{justify-content:space-between;padding:23px 0;border-bottom:1px solid #aabab0;gap:16px;flex-wrap:wrap}
+.brand{gap:10px;font-weight:750;letter-spacing:-.45px;font-size:19px}nav{gap:26px;font-size:14px;font-weight:600}a{color:#155444;text-underline-offset:4px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #be632f;outline-offset:3px}
+h1,h2,.numbers b{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;line-height:1.05;margin:0}
+h1{font-size:clamp(42px,6.4vw,80px);margin:10px 0 20px}h2{font-size:clamp(30px,3vw,42px)}
+p{margin:10px 0;color:#495c56}.intro{margin:42px 0 32px}.intro p{font-size:18px;max-width:740px}
+small,.tag{font:700 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.25px;color:#246753}
+.numbers{padding:24px 0;border-block:1px solid #bcc9be;gap:0;margin-bottom:32px}.numbers div{flex:1;padding-left:4%;border-left:1px solid #bcc9be}.numbers div:first-child{padding:0;border:0}
+.numbers b,.numbers span{display:block}.numbers b{font-size:clamp(36px,4vw,56px);margin:5px 0}.numbers span{font-size:14px;color:#425952}
+.pair{gap:5%;align-items:stretch}.pair>div{flex:1;min-width:0}.focus{background:#113e36;color:#fffdf1;border-radius:16px;padding:4%;align-items:center}
+.focus small,.focus em,.compare b{color:#d2ef91}.focus em{font-style:normal}.focus h2{font-size:clamp(34px,3.8vw,50px);margin-top:14px}
+.compare div{justify-content:space-between;font-size:14px;gap:10px}.compare svg{margin:8px 0 15px;display:block}.compare p{color:#d7e7e0;font-size:14px;margin-bottom:0}
+.charts{margin:44px 0}.charts p{font-size:14px;margin-bottom:22px}.charts h2{font-size:32px}.bar{display:grid;grid-template-columns:112px 1fr 66px;gap:12px;align-items:center;margin:10px 0;font-size:14px;color:#19705c}
+.bar strong{text-align:right;font-weight:600}.bar span,.bar strong{color:#203e36}.charts>div+div .bar{color:#be653b}
+section{margin:42px 0}.audit{border-block:1px solid #b8c8be;padding:26px 0}.audit p{margin-bottom:0}
+aside{padding:17px 20px;background:#fff0d9;border-left:4px solid #b7612e;margin-top:20px;font-size:15px;color:#5e371a}aside b{display:block;margin-bottom:4px}
+details{border-bottom:1px solid #cdd7cf}summary{cursor:pointer;gap:16px;padding:18px 0;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-left:auto;color:#21634f;font-size:22px}details[open]>summary:after{content:'−'}
+.inside{margin:0 0 16px 32px}.scroll,pre{overflow:auto;max-height:430px;background:white}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:10px 14px;border-bottom:1px solid #e4ebe6}th{position:sticky;top:0;background:#e4ebe6}td:first-child,th:first-child{text-align:left}
+pre{padding:18px;font-size:14px}.sql{border:none}.sql summary{font-size:14px;color:#155444}footer{padding:0 0 48px;font-size:15px}footer .scroll{margin:20px 0}footer h2{margin-bottom:18px}
+@media(max-width:760px){header{padding:14px 0}nav{gap:18px}.intro{margin:26px 0}.intro p{font-size:16px}.pair{display:block}.pair>div+div{margin-top:26px}.focus{padding:24px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 0}.numbers div{padding:0;border:0}.numbers div:first-child{grid-column:span 2}.numbers div:first-child b{font-size:44px}.numbers small{font-size:11px;letter-spacing:.7px}.numbers span{font-size:13px}.bar{grid-template-columns:92px 1fr 63px;gap:8px}.inside{margin-left:0}.compare div{font-size:13px}.charts{margin:30px 0}}
+@media print{body{background:white;font-size:11pt}nav{display:none}.focus,svg{print-color-adjust:exact}.pair,aside,.audit{break-inside:avoid}.scroll{max-height:none}summary{padding:5px}}
+</style></head>
+<body><header><div class="brand"><svg width="31" height="30" viewBox="0 0 31 30" aria-hidden="true"><path fill="#19654e" d="M0 20h8v10H0zm11-9h8v19h-8zM22 0h8v30h-8z"/></svg>Public data review</div>
+<nav aria-label="Report"><a href="#quality">Quality</a><a href="#analysis">SQL results</a><a href="#sources">Sources</a></nav></header>
+<main><div class="intro"><small>$period &nbsp; / &nbsp; $scope</small><h1>Tax-exempt organizations</h1>
+<p>A monthly look at the IRS registry, where organizations file and how reported assets are distributed.</p></div>
+<div class="numbers"><div><small>Organizations</small><b>$n</b><span>Distinct EINs after validation</span></div>
+<div><small>501(c)(3) share</small><b>$c3</b><span>$c3count organizations</span></div>
+<div><small>Texas addresses</small><b>$tx</b><span>Filing address in Texas</span></div></div>
+<div class="pair focus"><div><small>Asset concentration</small><h2>$headline</h2></div><div class="compare">$comparison</div></div>
+<section class="pair charts"><div><h2>Filing addresses</h2><p>Up to seven leading areas by organization count.</p>$areas</div>
+<div><h2>Ruling dates</h2><p>Most recent ruling decades. The last decade is partial.</p>$cohorts</div></section>
+<section id="quality" class="audit"><h2>Data quality</h2>
+<p>Of <b>$raw</b> input records, <b>$n</b> passed and <b>$rejects</b> were set aside. $reasons
+The checks found $duplicate duplicate rows, $future future rulings and $zips ZIP warnings.
+The pipeline kept $negative negative income amounts.</p>$warning</section>
+<section id="analysis"><h2>Explore the ten queries</h2><p>Open a question to see the result, interpretation and SQL. Wide tables scroll horizontally.</p>$details</section></main>
+<footer id="sources"><h2>Sources and methods</h2>
+<p>$source This independent project uses public disclosure data or labeled synthetic fixtures.</p>
+<p>Each EIN appears once per month. The latest valid tax period wins, followed by file and record order.
+Unknown dates stay blank. Reporting periods vary. Missing financial values never become zeros.</p>
+<p>The registry omits some organizations, including some churches. A ruling date records recognition of exemption.
+The decade chart cannot measure historical sector growth or closures. The filing address may differ from the communities served.</p>
+<p>Code definitions follow the <a href="https://www.irs.gov/pub/foia/ig/tege/eo-info.pdf">IRS information sheet</a>.
+The last column below identifies the downloaded bytes with SHA-256.</p>$lineage
+</footer></body></html>

@@ -1,0 +1,20 @@
+code,label
+00,Outside 501(c)(3)
+02,Excise-exempt operating foundation
+03,Other private operating foundation
+04,Nonoperating private foundation
+09,Suspense
+10,Church
+11,School
+12,Hospital or medical research
+13,College support under 170(b)(1)(A)(iv)
+14,Governmental unit
+15,Public or government support
+16,509(a)(2) public support
+17,Supporting organization
+18,Public safety testing
+21,Type I supporting
+22,Type II supporting
+23,Type III functionally integrated
+24,Type III other
+25,Agricultural research

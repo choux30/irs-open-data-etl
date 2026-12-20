@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" font-family="sans-serif" fill="#153e35" font-size="18">
+<title>December 2026 filing addresses and asset concentration</title>
+<rect width="960" height="280" rx="16" fill="#f2f5ed"/>
+<text x="32" y="45" font-size="24" font-weight="bold">Leading filing addresses</text>
+<rect x="490" width="470" height="280" rx="16" fill="#113e36"/>
+<g fill="#fffdf1"><text x="525" y="46" font-size="24" font-weight="bold">Share of reported assets</text>
+<text x="525" y="125" font-size="62" font-family="Georgia,serif" fill="#d2ef91">84.36%</text>
+<text x="525" y="198">The top 1% by reported assets</text>
+<text x="525" y="229">15,346 of 1,534,511 reporters</text></g>
+<rect x="525" y="147" width="395" height="12" fill="#507667"/>
+<rect x="525" y="147" width="333.222" height="12" fill="#d2ef91"/>
+<text x="32" y="89">CA</text><rect x="80" y="75" width="265.0" height="14" fill="#20705c"/><text x="450" y="89" text-anchor="end">205,182</text>
+<text x="32" y="126">TX</text><rect x="80" y="112" width="202.71953680147382" height="14" fill="#20705c"/><text x="450" y="126" text-anchor="end">156,960</text>
+<text x="32" y="163">NY</text><rect x="80" y="149" width="162.70645085826243" height="14" fill="#20705c"/><text x="450" y="163" text-anchor="end">125,979</text>
+<text x="32" y="200">FL</text><rect x="80" y="186" width="149.79754559366805" height="14" fill="#20705c"/><text x="450" y="200" text-anchor="end">115,984</text>
+<text x="32" y="237">PA</text><rect x="80" y="223" width="106.85396379799397" height="14" fill="#20705c"/><text x="450" y="237" text-anchor="end">82,734</text>
+</svg>

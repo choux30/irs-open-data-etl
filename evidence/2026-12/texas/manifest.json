@@ -1,0 +1,15 @@
+{
+  "scope": "texas",
+  "posted": "2026-12-08",
+  "published": 1980059,
+  "index_sha256": "485ddbee37e3eee78dd062b3d0591503963405ccb326630ee4001916c10637ba",
+  "sources": [
+    {
+      "filename": "eo_tx.csv",
+      "url": "https://www.irs.gov/pub/irs-soi/eo_tx.csv",
+      "sha256": "1b4f48d719ce1d2316cb4c31910f371ad014adf41bd53ea3e35f3b735b7ef8a2",
+      "modified": "Mon, 07 Dec 2026 05:12:50 GMT",
+      "downloaded": "2026-12-20T05:33:11.381617+00:00"
+    }
+  ]
+}

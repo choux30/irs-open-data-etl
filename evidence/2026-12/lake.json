@@ -1,0 +1,703 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Lake": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "RawArchive",
+              "Status": "Enabled",
+              "Prefix": "raw/",
+              "Transitions": [
+                {
+                  "StorageClass": "STANDARD_IA",
+                  "TransitionInDays": 90
+                }
+              ]
+            },
+            {
+              "Id": "ExpireResults",
+              "Status": "Enabled",
+              "Prefix": "results/",
+              "ExpirationInDays": 7,
+              "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 1
+              }
+            },
+            {
+              "Id": "ResultMarkers",
+              "Status": "Enabled",
+              "Prefix": "results/",
+              "ExpiredObjectDeleteMarker": true
+            }
+          ]
+        }
+      }
+    },
+    "Catalog": {
+      "Type": "AWS::Glue::Database",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseInput": {
+          "Name": "eo_bmf"
+        }
+      }
+    },
+    "Queries": {
+      "Type": "AWS::Athena::WorkGroup",
+      "Properties": {
+        "Name": "eo-bmf-limited",
+        "RecursiveDeleteOption": true,
+        "WorkGroupConfiguration": {
+          "EnforceWorkGroupConfiguration": true,
+          "BytesScannedCutoffPerQuery": 100000000,
+          "ResultConfiguration": {
+            "OutputLocation": {
+              "Fn::Sub": "s3://${Lake}/results/"
+            },
+            "EncryptionConfiguration": {
+              "EncryptionOption": "SSE_S3"
+            }
+          }
+        }
+      }
+    },
+    "OperatorPolicy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:ListBucket",
+                "s3:GetBucketLocation"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${Lake}"
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${Lake}/raw/*"
+                },
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${Lake}/curated/*"
+                },
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${Lake}/results/*"
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:AbortMultipartUpload",
+                "s3:ListMultipartUploadParts"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${Lake}/results/*"
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:ListBucketMultipartUploads"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:s3:::${Lake}"
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "glue:GetDatabase",
+                "glue:GetTable",
+                "glue:GetPartitions",
+                "glue:GetPartition",
+                "glue:GetTables"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:catalog"
+                },
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:database/eo_bmf"
+                },
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:table/eo_bmf/*"
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "athena:GetWorkGroup",
+                "athena:StartQueryExecution",
+                "athena:GetQueryExecution",
+                "athena:GetQueryResults",
+                "athena:StopQueryExecution"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:${AWS::Partition}:athena:${AWS::Region}:${AWS::AccountId}:workgroup/${Queries}"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "TableOrganizations": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Catalog"
+        },
+        "TableInput": {
+          "Name": "organizations",
+          "TableType": "EXTERNAL_TABLE",
+          "Parameters": {
+            "classification": "parquet",
+            "projection.enabled": "true",
+            "projection.extract_month.type": "date",
+            "projection.extract_month.format": "yyyy-MM",
+            "projection.extract_month.range": "2020-01,NOW",
+            "projection.extract_month.interval": "1",
+            "projection.extract_month.interval.unit": "MONTHS",
+            "storage.location.template": {
+              "Fn::Sub": "s3://${Lake}/curated/organizations/extract_month=${!extract_month}/"
+            }
+          },
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "ein",
+                "Type": "string"
+              },
+              {
+                "Name": "name",
+                "Type": "string"
+              },
+              {
+                "Name": "city",
+                "Type": "string"
+              },
+              {
+                "Name": "state",
+                "Type": "string"
+              },
+              {
+                "Name": "zip",
+                "Type": "string"
+              },
+              {
+                "Name": "subsection_code",
+                "Type": "string"
+              },
+              {
+                "Name": "ruling_date",
+                "Type": "date"
+              },
+              {
+                "Name": "deductibility_code",
+                "Type": "string"
+              },
+              {
+                "Name": "foundation_code",
+                "Type": "string"
+              },
+              {
+                "Name": "STATUS",
+                "Type": "string"
+              },
+              {
+                "Name": "tax_period",
+                "Type": "date"
+              },
+              {
+                "Name": "asset_amount",
+                "Type": "bigint"
+              },
+              {
+                "Name": "income_amount",
+                "Type": "bigint"
+              },
+              {
+                "Name": "revenue_amount",
+                "Type": "bigint"
+              },
+              {
+                "Name": "ACTIVITY",
+                "Type": "string"
+              },
+              {
+                "Name": "filing_requirement_code",
+                "Type": "string"
+              },
+              {
+                "Name": "pf_filing_requirement_code",
+                "Type": "string"
+              },
+              {
+                "Name": "asset_code",
+                "Type": "string"
+              },
+              {
+                "Name": "income_code",
+                "Type": "string"
+              },
+              {
+                "Name": "ntee_code",
+                "Type": "string"
+              },
+              {
+                "Name": "source_file",
+                "Type": "string"
+              },
+              {
+                "Name": "source_row",
+                "Type": "bigint"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://${Lake}/curated/organizations/"
+            },
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "SerdeInfo": {
+              "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+            }
+          },
+          "PartitionKeys": [
+            {
+              "Name": "extract_month",
+              "Type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "TableQualitySummary": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Catalog"
+        },
+        "TableInput": {
+          "Name": "quality_summary",
+          "TableType": "EXTERNAL_TABLE",
+          "Parameters": {
+            "classification": "parquet",
+            "projection.enabled": "true",
+            "projection.extract_month.type": "date",
+            "projection.extract_month.format": "yyyy-MM",
+            "projection.extract_month.range": "2020-01,NOW",
+            "projection.extract_month.interval": "1",
+            "projection.extract_month.interval.unit": "MONTHS",
+            "storage.location.template": {
+              "Fn::Sub": "s3://${Lake}/curated/quality_summary/extract_month=${!extract_month}/"
+            }
+          },
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "rows_raw",
+                "Type": "bigint"
+              },
+              {
+                "Name": "rows_curated",
+                "Type": "bigint"
+              },
+              {
+                "Name": "rows_rejected",
+                "Type": "bigint"
+              },
+              {
+                "Name": "published_count",
+                "Type": "bigint"
+              },
+              {
+                "Name": "duplicate_eins",
+                "Type": "bigint"
+              },
+              {
+                "Name": "future_rulings",
+                "Type": "bigint"
+              },
+              {
+                "Name": "zip_warnings",
+                "Type": "bigint"
+              },
+              {
+                "Name": "negative_incomes",
+                "Type": "bigint"
+              },
+              {
+                "Name": "unknown_subsections",
+                "Type": "bigint"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://${Lake}/curated/quality_summary/"
+            },
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "SerdeInfo": {
+              "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+            }
+          },
+          "PartitionKeys": [
+            {
+              "Name": "extract_month",
+              "Type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "TableNullProfile": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Catalog"
+        },
+        "TableInput": {
+          "Name": "null_profile",
+          "TableType": "EXTERNAL_TABLE",
+          "Parameters": {
+            "classification": "parquet",
+            "projection.enabled": "true",
+            "projection.extract_month.type": "date",
+            "projection.extract_month.format": "yyyy-MM",
+            "projection.extract_month.range": "2020-01,NOW",
+            "projection.extract_month.interval": "1",
+            "projection.extract_month.interval.unit": "MONTHS",
+            "storage.location.template": {
+              "Fn::Sub": "s3://${Lake}/curated/null_profile/extract_month=${!extract_month}/"
+            }
+          },
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "field_name",
+                "Type": "string"
+              },
+              {
+                "Name": "null_count",
+                "Type": "bigint"
+              },
+              {
+                "Name": "null_rate",
+                "Type": "double"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://${Lake}/curated/null_profile/"
+            },
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "SerdeInfo": {
+              "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+            }
+          },
+          "PartitionKeys": [
+            {
+              "Name": "extract_month",
+              "Type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "TableSubsectionCodes": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Catalog"
+        },
+        "TableInput": {
+          "Name": "subsection_codes",
+          "TableType": "EXTERNAL_TABLE",
+          "Parameters": {
+            "classification": "parquet",
+            "projection.enabled": "true",
+            "projection.extract_month.type": "date",
+            "projection.extract_month.format": "yyyy-MM",
+            "projection.extract_month.range": "2020-01,NOW",
+            "projection.extract_month.interval": "1",
+            "projection.extract_month.interval.unit": "MONTHS",
+            "storage.location.template": {
+              "Fn::Sub": "s3://${Lake}/curated/subsection_codes/extract_month=${!extract_month}/"
+            }
+          },
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "code",
+                "Type": "string"
+              },
+              {
+                "Name": "label",
+                "Type": "string"
+              },
+              {
+                "Name": "source_note",
+                "Type": "string"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://${Lake}/curated/subsection_codes/"
+            },
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "SerdeInfo": {
+              "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+            }
+          },
+          "PartitionKeys": [
+            {
+              "Name": "extract_month",
+              "Type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "TableFoundationCodes": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Catalog"
+        },
+        "TableInput": {
+          "Name": "foundation_codes",
+          "TableType": "EXTERNAL_TABLE",
+          "Parameters": {
+            "classification": "parquet",
+            "projection.enabled": "true",
+            "projection.extract_month.type": "date",
+            "projection.extract_month.format": "yyyy-MM",
+            "projection.extract_month.range": "2020-01,NOW",
+            "projection.extract_month.interval": "1",
+            "projection.extract_month.interval.unit": "MONTHS",
+            "storage.location.template": {
+              "Fn::Sub": "s3://${Lake}/curated/foundation_codes/extract_month=${!extract_month}/"
+            }
+          },
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "code",
+                "Type": "string"
+              },
+              {
+                "Name": "label",
+                "Type": "string"
+              },
+              {
+                "Name": "source_note",
+                "Type": "string"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://${Lake}/curated/foundation_codes/"
+            },
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "SerdeInfo": {
+              "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+            }
+          },
+          "PartitionKeys": [
+            {
+              "Name": "extract_month",
+              "Type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "TableActivityCodes": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Catalog"
+        },
+        "TableInput": {
+          "Name": "activity_codes",
+          "TableType": "EXTERNAL_TABLE",
+          "Parameters": {
+            "classification": "parquet",
+            "projection.enabled": "true",
+            "projection.extract_month.type": "date",
+            "projection.extract_month.format": "yyyy-MM",
+            "projection.extract_month.range": "2020-01,NOW",
+            "projection.extract_month.interval": "1",
+            "projection.extract_month.interval.unit": "MONTHS",
+            "storage.location.template": {
+              "Fn::Sub": "s3://${Lake}/curated/activity_codes/extract_month=${!extract_month}/"
+            }
+          },
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "code",
+                "Type": "string"
+              },
+              {
+                "Name": "label",
+                "Type": "string"
+              },
+              {
+                "Name": "source_note",
+                "Type": "string"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://${Lake}/curated/activity_codes/"
+            },
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "SerdeInfo": {
+              "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+            }
+          },
+          "PartitionKeys": [
+            {
+              "Name": "extract_month",
+              "Type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "TableFilingRequirementCodes": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": {
+          "Ref": "AWS::AccountId"
+        },
+        "DatabaseName": {
+          "Ref": "Catalog"
+        },
+        "TableInput": {
+          "Name": "filing_requirement_codes",
+          "TableType": "EXTERNAL_TABLE",
+          "Parameters": {
+            "classification": "parquet",
+            "projection.enabled": "true",
+            "projection.extract_month.type": "date",
+            "projection.extract_month.format": "yyyy-MM",
+            "projection.extract_month.range": "2020-01,NOW",
+            "projection.extract_month.interval": "1",
+            "projection.extract_month.interval.unit": "MONTHS",
+            "storage.location.template": {
+              "Fn::Sub": "s3://${Lake}/curated/filing_requirement_codes/extract_month=${!extract_month}/"
+            }
+          },
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "code",
+                "Type": "string"
+              },
+              {
+                "Name": "label",
+                "Type": "string"
+              },
+              {
+                "Name": "source_note",
+                "Type": "string"
+              }
+            ],
+            "Location": {
+              "Fn::Sub": "s3://${Lake}/curated/filing_requirement_codes/"
+            },
+            "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+            "SerdeInfo": {
+              "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+            }
+          },
+          "PartitionKeys": [
+            {
+              "Name": "extract_month",
+              "Type": "string"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "Lake": {
+      "Value": {
+        "Ref": "Lake"
+      }
+    },
+    "Queries": {
+      "Value": {
+        "Ref": "Queries"
+      }
+    },
+    "OperatorPolicy": {
+      "Value": {
+        "Ref": "OperatorPolicy"
+      }
+    }
+  }
+}

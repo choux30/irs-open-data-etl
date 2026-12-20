@@ -1,0 +1,33 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Account-wide monthly cost notifications. Install and verify first.
+Parameters:
+  Email:
+    Type: String
+    NoEcho: true
+Resources:
+  Monthly:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: eo-bmf-account-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: 10, Unit: USD}
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, ThresholdType: ABSOLUTE_VALUE, Threshold: 1}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref Email}]
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, ThresholdType: ABSOLUTE_VALUE, Threshold: 5}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref Email}]
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, ThresholdType: ABSOLUTE_VALUE, Threshold: 10}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref Email}]
+  FirstSpend:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: eo-bmf-first-spend
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: 1, Unit: USD}
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, ThresholdType: PERCENTAGE, Threshold: 0.1}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref Email}]

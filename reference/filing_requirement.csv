@@ -1,0 +1,10 @@
+code,label
+00,No 990 required (other)
+01,990 or 990-EZ
+02,990-N
+03,Group return
+04,990-BL
+06,No 990 required (church)
+07,Government 501(c)(1)
+13,No 990 required (religious)
+14,No 990 required (state instrumentality)

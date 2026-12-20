@@ -1,0 +1,36 @@
+code,label
+01,Government instrumentality
+02,Title holding corporation
+03,501(c)(3)
+04,501(c)(4)
+05,Labor or agriculture
+06,501(c)(6)
+07,501(c)(7)
+08,Fraternal benefit
+09,Employee benefits
+10,Domestic fraternal society
+11,Teachers retirement fund
+12,Local mutual or cooperative
+13,Cemetery or burial
+14,Credit union or mutual
+15,Mutual insurer
+16,Crop finance
+17,Unemployment benefit trust
+18,Employee pension trust
+19,Veterans group
+20,Legal services
+21,Black lung trust
+22,Multiemployer pension
+23,Early veterans association
+24,ERISA trust
+25,Pension title holding
+26,State high-risk health insurer
+27,State workers compensation reinsurance
+29,Nonprofit health insurer under ACA 1322
+40,501(d)
+50,501(e)
+60,501(f)
+70,501(k)
+71,Charitable risk pool
+81,State tuition program
+92,4947(a)(1) private foundation
